@@ -1,12 +1,5 @@
 # Backlog
 
-### [Cao] `ProcessCommand.WithTimeout` không gán timeout
-
-- Vấn đề: `this.Timeout = Timeout;` tự gán chính property (đúng ra là tham số `timeout`), nên gọi `WithTimeout(5000, true)` không có tác dụng: lệnh adb/ldconsole treo thì không bao giờ bị kill, `ThrowIfTimeout` cũng không bao giờ kích hoạt.
-- Vị trí: `TqkLibrary.AdbDotNet/ProcessCommand.cs:77`.
-- Vì sao nên làm: người dùng tin là đã có timeout nhưng thực tế treo vô hạn khi thiết bị/emulator đơ.
-- Ngày ghi: 2026-11-30.
-
 ### [Vừa] `ProcessCommand.Execute` đồng bộ có thể deadlock và bỏ qua `Timeout`
 
 - Vấn đề: đọc hết stdout rồi mới đọc stderr (tuần tự); process ghi nhiều ra stderr làm đầy pipe thì chặn, trong khi ta đang chờ stdout đóng, nên cả hai treo. Bản đồng bộ cũng không áp `Timeout`/`ThrowIfTimeout` như bản async.

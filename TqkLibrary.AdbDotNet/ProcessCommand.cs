@@ -74,7 +74,7 @@ namespace TqkLibrary.AdbDotNet
         /// <returns></returns>
         public ProcessCommand WithTimeout(int? timeout, bool throwifTimeout)
         {
-            this.Timeout = Timeout;
+            this.Timeout = timeout;
             this.ThrowIfTimeout = throwifTimeout;
             return this;
         }
