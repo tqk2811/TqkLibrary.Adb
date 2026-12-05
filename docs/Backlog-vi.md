@@ -7,13 +7,6 @@
 - Vì sao nên làm: API không làm gì cả mà không báo lỗi.
 - Ngày ghi: 2026-11-30.
 
-### [Vừa] `GetScreenResolution` dùng lệnh `Find` của Windows trong shell Android
-
-- Vấn đề: lệnh `shell dumpsys display | Find "mCurrentDisplayRect"` được chạy trên thiết bị (pipe nằm trong chuỗi gửi cho `adb shell`), mà Android không có `Find` (là `grep`). Ngoài ra `Substring(IndexOf("- ") + 2)` với `IndexOf` = -1 sẽ cắt sai thay vì báo lỗi.
-- Vị trí: `TqkLibrary.AdbDotNet/AdbExtended.cs:127`, `:133`, `:153`, `:159`.
-- Vì sao nên làm: hàm phụ thuộc vào việc may mắn; nên đọc toàn bộ output và lọc bằng regex phía C#.
-- Ngày ghi: 2026-11-30.
-
 ### [Vừa] `LdPlayer.Locatte` định dạng số theo culture hiện tại
 
 - Vấn đề: `$"--LLI {lng},{lat}"` dùng culture của thread; máy đặt vi-VN/de-DE in `105,85` nên tham số thành `105,85,21,02`, ldconsole hiểu sai toạ độ.

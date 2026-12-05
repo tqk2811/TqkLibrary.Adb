@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -123,22 +124,8 @@ namespace TqkLibrary.AdbDotNet
         /// <exception cref="AdbException"></exception>
         public static Size GetScreenResolution(this Adb adb, CancellationToken cancellationToken = default)
         {
-            Regex regex = new Regex("(?<=mCurrentDisplayRect=Rect\\().*?(?=\\))", RegexOptions.Multiline);
-            string result = adb.Shell.BuildShellCommand("dumpsys display | Find \"mCurrentDisplayRect\"").Execute(cancellationToken, true).Stdout();//
-            Match match = regex.Match(result);
-            if (match.Success)
-            {
-                result = match.Value;
-
-                result = result.Substring(result.IndexOf("- ") + 2);
-                string[] temp = result.Split(',');
-
-                int x = Convert.ToInt32(temp[0].Trim());
-                int y = Convert.ToInt32(temp[1].Trim());
-                Size size = new Size(x, y);
-                return size;
-            }
-            throw new AdbException(result, "shell dumpsys display failed", "shell dumpsys display | Find \"mCurrentDisplayRect\"", 0);
+            string result = adb.Shell.BuildShellCommand("dumpsys display").Execute(cancellationToken, true).Stdout();
+            return ParseScreenResolution(result);
         }
         /// <summary>
         /// 
@@ -149,22 +136,24 @@ namespace TqkLibrary.AdbDotNet
         /// <exception cref="AdbException"></exception>
         public static async Task<Size> GetScreenResolutionAsync(this Adb adb, CancellationToken cancellationToken = default)
         {
-            Regex regex = new Regex("(?<=mCurrentDisplayRect=Rect\\().*?(?=\\))", RegexOptions.Multiline);
-            string result = await adb.Shell.BuildShellCommand("dumpsys display | Find \"mCurrentDisplayRect\"").ExecuteAsync(cancellationToken, true).StdoutAsync();//
-            Match match = regex.Match(result);
+            string result = await adb.Shell.BuildShellCommand("dumpsys display").ExecuteAsync(cancellationToken, true).StdoutAsync().ConfigureAwait(false);
+            return ParseScreenResolution(result);
+        }
+
+        static readonly Regex _regexCurrentDisplayRect = new Regex(
+            @"mCurrentDisplayRect=Rect\(\s*-?\d+\s*,\s*-?\d+\s*-\s*(?<w>\d+)\s*,\s*(?<h>\d+)\s*\)",
+            RegexOptions.Compiled);
+        internal static Size ParseScreenResolution(string dumpsysDisplay)
+        {
+            //filter on the PC side: Android has no Windows "Find" command
+            Match match = _regexCurrentDisplayRect.Match(dumpsysDisplay ?? string.Empty);
             if (match.Success)
             {
-                result = match.Value;
-
-                result = result.Substring(result.IndexOf("- ") + 2);
-                string[] temp = result.Split(',');
-
-                int x = Convert.ToInt32(temp[0].Trim());
-                int y = Convert.ToInt32(temp[1].Trim());
-                Size size = new Size(x, y);
-                return size;
+                return new Size(
+                    int.Parse(match.Groups["w"].Value, CultureInfo.InvariantCulture),
+                    int.Parse(match.Groups["h"].Value, CultureInfo.InvariantCulture));
             }
-            throw new AdbException(result, "shell dumpsys display failed", "shell dumpsys display | Find \"mCurrentDisplayRect\"", 0);
+            throw new AdbException(dumpsysDisplay ?? string.Empty, "shell dumpsys display failed", "shell dumpsys display", 0);
         }
 
         /// <summary>
