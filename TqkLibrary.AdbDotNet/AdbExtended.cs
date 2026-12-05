@@ -164,8 +164,8 @@ namespace TqkLibrary.AdbDotNet
         /// <param name="cancellationToken"></param>
         public static void PlanMode(this Adb adb, bool isOn, CancellationToken cancellationToken = default)
         {
-            adb.BuildAdbDeviceCommand($"settings put global airplane_mode_on {(isOn ? "1" : "0")}").Execute(cancellationToken, true);
-            adb.BuildAdbDeviceCommand("am broadcast -a android.intent.action.AIRPLANE_MODE").Execute(cancellationToken, true);
+            adb.Shell.BuildShellCommand($"settings put global airplane_mode_on {(isOn ? "1" : "0")}").Execute(cancellationToken, true);
+            adb.Shell.BuildShellCommand("am broadcast -a android.intent.action.AIRPLANE_MODE").Execute(cancellationToken, true);
         }
         /// <summary>
         /// 
@@ -176,8 +176,8 @@ namespace TqkLibrary.AdbDotNet
         /// <returns></returns>
         public static async Task PlanModeAsync(this Adb adb, bool isOn, CancellationToken cancellationToken = default)
         {
-            await adb.BuildAdbDeviceCommand($"settings put global airplane_mode_on {(isOn ? "1" : "0")}").ExecuteAsync(cancellationToken, true).ConfigureAwait(false);
-            await adb.BuildAdbDeviceCommand("am broadcast -a android.intent.action.AIRPLANE_MODE").ExecuteAsync(cancellationToken, true).ConfigureAwait(false);
+            await adb.Shell.BuildShellCommand($"settings put global airplane_mode_on {(isOn ? "1" : "0")}").ExecuteAsync(cancellationToken, true).ConfigureAwait(false);
+            await adb.Shell.BuildShellCommand("am broadcast -a android.intent.action.AIRPLANE_MODE").ExecuteAsync(cancellationToken, true).ConfigureAwait(false);
         }
     }
 }

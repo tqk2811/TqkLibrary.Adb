@@ -1,12 +1,5 @@
 # Backlog
 
-### [Vừa] `PlanMode` gửi lệnh `settings`/`am` thẳng cho adb thay vì `adb shell`
-
-- Vấn đề: dùng `BuildAdbDeviceCommand("settings put ...")` và `BuildAdbDeviceCommand("am broadcast ...")`, sinh ra `adb -s <id> settings ...` là lệnh adb không tồn tại; phải qua `adb.Shell.BuildShellCommand`. Kết quả không được kiểm nên lỗi bị nuốt.
-- Vị trí: `TqkLibrary.AdbDotNet/AdbExtended.cs:178-179`, `TqkLibrary.AdbDotNet/AdbExtended.cs:190-191`.
-- Vì sao nên làm: API không làm gì cả mà không báo lỗi.
-- Ngày ghi: 2026-11-30.
-
 ### [Vừa] `LdPlayer.Locatte` định dạng số theo culture hiện tại
 
 - Vấn đề: `$"--LLI {lng},{lat}"` dùng culture của thread; máy đặt vi-VN/de-DE in `105,85` nên tham số thành `105,85,21,02`, ldconsole hiểu sai toạ độ.
