@@ -49,22 +49,21 @@ namespace TqkLibrary.AdbDotNet.LdPlayers
         public static IEnumerable<string> List(CancellationToken cancellationToken = default)
             => BuildLdconsoleCommand("list").Execute(cancellationToken, true).Stdout()
             .Split('\n').Select(x => x.Trim()).Where(x => !string.IsNullOrWhiteSpace(x));
-        public static Task<IEnumerable<string>> ListAsync(CancellationToken cancellationToken = default)
-            => BuildLdconsoleCommand("list").ExecuteAsync(cancellationToken, true).StdoutAsync()
-            .ContinueWith(x => x.Result.Split('\n').Select(y => y.Trim()).Where(y => !string.IsNullOrWhiteSpace(y)));
+        public static async Task<IEnumerable<string>> ListAsync(CancellationToken cancellationToken = default)
+            => (await BuildLdconsoleCommand("list").ExecuteAsync(cancellationToken, true).StdoutAsync().ConfigureAwait(false))
+            .Split('\n').Select(y => y.Trim()).Where(y => !string.IsNullOrWhiteSpace(y));
 
         public static IEnumerable<string> RunningList(CancellationToken cancellationToken = default)
             => BuildLdconsoleCommand("runninglist").Execute(cancellationToken, true).Stdout()
             .Split('\n').Select(x => x.Trim()).Where(x => !string.IsNullOrWhiteSpace(x));
-        public static Task<IEnumerable<string>> RunningListAsync(CancellationToken cancellationToken = default)
-            => BuildLdconsoleCommand("runninglist").ExecuteAsync(cancellationToken, true).StdoutAsync()
-            .ContinueWith(x => x.Result.Split('\n').Select(y => y.Trim()).Where(y => !string.IsNullOrWhiteSpace(y)));
+        public static async Task<IEnumerable<string>> RunningListAsync(CancellationToken cancellationToken = default)
+            => (await BuildLdconsoleCommand("runninglist").ExecuteAsync(cancellationToken, true).StdoutAsync().ConfigureAwait(false))
+            .Split('\n').Select(y => y.Trim()).Where(y => !string.IsNullOrWhiteSpace(y));
 
         public static IEnumerable<LdList2> List2(CancellationToken cancellationToken = default)
             => List2Async(cancellationToken).ConfigureAwait(false).GetAwaiter().GetResult();
-        public static Task<IEnumerable<LdList2>> List2Async(CancellationToken cancellationToken = default)
-            => BuildLdconsoleCommand("list2").ExecuteAsync(cancellationToken, true).StdoutAsync()
-            .ContinueWith(x => x.Result
+        public static async Task<IEnumerable<LdList2>> List2Async(CancellationToken cancellationToken = default)
+            => (await BuildLdconsoleCommand("list2").ExecuteAsync(cancellationToken, true).StdoutAsync().ConfigureAwait(false))
                 .Split('\n')
                 .Select(x =>
                 {
@@ -91,7 +90,7 @@ namespace TqkLibrary.AdbDotNet.LdPlayers
                     }
                     else return null;
                 })
-                .Where(x => x != null))!;
+                .Where(x => x != null)!;
 
         public static ProcessResult Copy(LdList2 from, string newName, CancellationToken cancellationToken = default)
             => BuildLdconsoleCommand("copy", $"--name \"{newName}\" --from {from.Index}").Execute(cancellationToken, true);
@@ -175,8 +174,8 @@ namespace TqkLibrary.AdbDotNet.LdPlayers
         public ProcessCommand IsRunningBuild() => BuildLdconsoleDeviceCommand("isrunning");
         public bool IsRunning(CancellationToken cancellationToken = default)
             => IsRunningBuild().Execute(cancellationToken, true).Stdout().Contains("running");
-        public Task<bool> IsRunningAsync(CancellationToken cancellationToken = default)
-            => IsRunningBuild().ExecuteAsync(cancellationToken, true).StdoutAsync().ContinueWith(t => t.Result.Contains("running"));
+        public async Task<bool> IsRunningAsync(CancellationToken cancellationToken = default)
+            => (await IsRunningBuild().ExecuteAsync(cancellationToken, true).StdoutAsync().ConfigureAwait(false)).Contains("running");
         public ProcessCommand Remove() => BuildLdconsoleDeviceCommand("remove");
         public ProcessCommand Rename(string newName) => BuildLdconsoleDeviceCommand("rename", $"--title \"{newName}\"");
         public ProcessCommand InstallAppFile(string fileName) => BuildLdconsoleDeviceCommand("installapp", $"--filename \"{fileName}\"");

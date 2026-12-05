@@ -7,13 +7,6 @@
 - Vì sao nên làm: tên đúng dễ tìm; cần user quyết vì đụng API công khai.
 - Ngày ghi: 2026-11-30.
 
-### [Thấp] `ContinueWith(x => x.Result...)` bọc lỗi thành `AggregateException`
-
-- Vấn đề: các hàm async của `LdPlayer` nối bằng `ContinueWith` và đọc `x.Result`; lệnh lỗi/huỷ thì người gọi nhận `AggregateException` thay vì exception gốc (`OperationCanceledException`...), và continuation chạy trên `TaskScheduler.Current`.
-- Vị trí: `TqkLibrary.AdbDotNet/LdPlayers/LdPlayer.cs:54`, `:61`, `:67`, `:179`.
-- Vì sao nên làm: đổi sang `async/await` để giữ nguyên kiểu exception.
-- Ngày ghi: 2026-11-30.
-
 ### [Thấp] Project `TqkLibrary.AdbSocket` là khung rỗng
 
 - Vấn đề: `Adb.Command` chỉ có `switch` với các nhánh trống, luôn trả `string.Empty`; `BuildPackage` trả `null`, `SendPacket` rỗng.
