@@ -1,10 +1,10 @@
 # Backlog
 
-### [Vừa] `LdPlayer.Locatte` định dạng số theo culture hiện tại
+### [Thấp] `LdPlayer.Locatte` sai chính tả tên hàm
 
-- Vấn đề: `$"--LLI {lng},{lat}"` dùng culture của thread; máy đặt vi-VN/de-DE in `105,85` nên tham số thành `105,85,21,02`, ldconsole hiểu sai toạ độ.
+- Vấn đề: tên hàm sai chính tả (`Locatte`). Phần culture đã sửa (dùng `FormattableString.Invariant`). Đổi tên là đổi API công khai: nên thêm `Locate` và đánh `[Obsolete]` cho `Locatte`.
 - Vị trí: `TqkLibrary.AdbDotNet/LdPlayers/LdPlayer.cs:188`.
-- Vì sao nên làm: dùng `CultureInfo.InvariantCulture`. Đồng thời tên hàm sai chính tả (`Locatte`).
+- Vì sao nên làm: tên đúng dễ tìm; cần user quyết vì đụng API công khai.
 - Ngày ghi: 2026-11-30.
 
 ### [Thấp] `ContinueWith(x => x.Result...)` bọc lỗi thành `AggregateException`

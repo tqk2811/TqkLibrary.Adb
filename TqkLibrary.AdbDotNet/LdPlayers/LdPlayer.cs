@@ -185,7 +185,7 @@ namespace TqkLibrary.AdbDotNet.LdPlayers
         public ProcessCommand RunApp(string pakageName) => BuildLdconsoleDeviceCommand("runapp", $"--packagename {pakageName}");
 
         public ProcessCommand KillApp(string pakageName) => BuildLdconsoleDeviceCommand("killapp", $"--packagename {pakageName}");
-        public ProcessCommand Locatte(double lng, double lat) => BuildLdconsoleDeviceCommand("locate", $"--LLI {lng},{lat}");
+        public ProcessCommand Locatte(double lng, double lat) => BuildLdconsoleDeviceCommand("locate", FormattableString.Invariant($"--LLI {lng},{lat}"));
         public ProcessCommand BackupApp(string pakageName, string pcPath) => BuildLdconsoleDeviceCommand("backupapp", $"--packagename {pakageName} --file \"{pcPath}\"");
         public ProcessCommand RestoreApp(string pakageName, string pcPath) => BuildLdconsoleDeviceCommand("restoreapp", $"--packagename {pakageName} --file \"{pcPath}\"");
 
