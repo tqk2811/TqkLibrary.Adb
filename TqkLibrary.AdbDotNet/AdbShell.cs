@@ -160,7 +160,7 @@ namespace TqkLibrary.AdbDotNet
         public IEnumerable<string> DumpsysPackage(CancellationToken cancellationToken = default)
             => BuildShellCommand($"dumpsys package")
             .Execute(cancellationToken, true)
-            .Stdout().Split('\r').Where(x => !string.IsNullOrWhiteSpace(x));
+            .Stdout().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Where(x => !string.IsNullOrWhiteSpace(x));
 
         /// <summary>
         /// 
@@ -171,7 +171,7 @@ namespace TqkLibrary.AdbDotNet
             => (await BuildShellCommand($"dumpsys package")
                     .ExecuteAsync(cancellationToken, true)
                     .StdoutAsync().ConfigureAwait(false))
-            .Split('\r').Where(x => !string.IsNullOrWhiteSpace(x));
+            .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Where(x => !string.IsNullOrWhiteSpace(x));
 
 
 
