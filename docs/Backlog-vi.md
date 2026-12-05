@@ -1,12 +1,5 @@
 # Backlog
 
-### [Vừa] `ProcessCommand.Execute` đồng bộ có thể deadlock và bỏ qua `Timeout`
-
-- Vấn đề: đọc hết stdout rồi mới đọc stderr (tuần tự); process ghi nhiều ra stderr làm đầy pipe thì chặn, trong khi ta đang chờ stdout đóng, nên cả hai treo. Bản đồng bộ cũng không áp `Timeout`/`ThrowIfTimeout` như bản async.
-- Vị trí: `TqkLibrary.AdbDotNet/ProcessCommand.cs:151-153`.
-- Vì sao nên làm: hai bản `Execute`/`ExecuteAsync` hành xử khác nhau; đọc song song hai stream và áp timeout giống bản async.
-- Ngày ghi: 2026-11-30.
-
 ### [Vừa] `PlanMode` gửi lệnh `settings`/`am` thẳng cho adb thay vì `adb shell`
 
 - Vấn đề: dùng `BuildAdbDeviceCommand("settings put ...")` và `BuildAdbDeviceCommand("am broadcast ...")`, sinh ra `adb -s <id> settings ...` là lệnh adb không tồn tại; phải qua `adb.Shell.BuildShellCommand`. Kết quả không được kiểm nên lỗi bị nuốt.

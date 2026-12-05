@@ -145,13 +145,22 @@ namespace TqkLibrary.AdbDotNet
                     "This could mean that the target executable doesn't exist or that execute permission is missing.");
             }
             if (CommandLogEvent != null) ThreadPool.QueueUserWorkItem((o) => CommandLogEvent?.Invoke(Arguments));
+            using CancellationTokenSource cancellationTokenSource_timeout = Timeout.HasValue ? new CancellationTokenSource(Timeout.Value) : new CancellationTokenSource();
+            using var register_timeout = cancellationTokenSource_timeout.Token.Register(() => { try { process.Kill(); } catch { } });
             using var register = cancellationToken.Register(() => { try { process.Kill(); } catch { } });
             using MemoryStream stdout_memoryStream = new MemoryStream();
             using MemoryStream stderr_memoryStream = new MemoryStream();
+            //read stderr concurrently, otherwise a full stderr pipe blocks the child while we wait for stdout to close
+            Task task_stderr = process.StandardError.BaseStream.CopyToAsync(stderr_memoryStream);
             process.StandardOutput.BaseStream.CopyTo(stdout_memoryStream);
-            process.StandardError.BaseStream.CopyTo(stderr_memoryStream);
+            task_stderr.GetAwaiter().GetResult();
             process.WaitForExit();
             if (throwIfCancel) cancellationToken.ThrowIfCancellationRequested();
+            if (cancellationTokenSource_timeout.IsCancellationRequested)
+            {
+                if (CommandLogEvent != null) ThreadPool.QueueUserWorkItem((o) => CommandLogEvent?.Invoke($"Stuck {Arguments}"));
+                if (ThrowIfTimeout) throw new ProcessCommandTimeoutException();
+            }
             ProcessResult processResult = new ProcessResult(process.ExitCode, stdout_memoryStream.ToArray(), stderr_memoryStream.ToArray());
             return processResult;
         }
